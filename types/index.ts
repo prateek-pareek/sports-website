@@ -5,6 +5,7 @@ export type Story = {
   excerpt: string;
   content: string;
   category: string;
+  section: "hero" | "trending" | "latest";
   readTime: string;
   author: string;
 };

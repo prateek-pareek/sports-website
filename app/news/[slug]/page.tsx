@@ -1,6 +1,6 @@
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
-import { allStories } from "@/data/mockData";
+import { getStoryBySlug } from "@/lib/stories";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
@@ -10,7 +10,7 @@ type ArticlePageProps = {
 
 export default async function ArticlePage({ params }: ArticlePageProps) {
   const { slug } = await params;
-  const story = allStories.find((item) => item.slug === slug);
+  const story = await getStoryBySlug(slug);
 
   if (!story) {
     notFound();

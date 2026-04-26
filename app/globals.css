@@ -40,6 +40,7 @@ a {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 1rem;
   min-height: 64px;
 }
 
@@ -57,6 +58,35 @@ a {
   color: #1c2135;
 }
 
+.headerActions {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.searchForm {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.searchForm input {
+  width: 220px;
+  border: 1px solid #d8deef;
+  border-radius: 8px;
+  padding: 0.45rem 0.6rem;
+}
+
+.searchForm button {
+  border: none;
+  background: var(--brand);
+  color: #fff;
+  font-weight: 700;
+  border-radius: 8px;
+  padding: 0.45rem 0.75rem;
+  cursor: pointer;
+}
+
 .categoryBar {
   border-top: 1px solid var(--line);
 }
@@ -70,8 +100,24 @@ a {
   color: var(--muted);
 }
 
+.activeCategory {
+  color: var(--brand);
+  font-weight: 700;
+}
+
 .mainContent {
   padding: 1.2rem 0 2rem;
+}
+
+.resultsBar {
+  margin-top: 1rem;
+  margin-bottom: 0.5rem;
+}
+
+.resultsBar p {
+  margin: 0;
+  color: #5f6782;
+  font-weight: 600;
 }
 
 .hero {
@@ -228,6 +274,32 @@ a {
   color: #7d859d;
 }
 
+.pagination {
+  margin-top: 1rem;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.8rem;
+}
+
+.pagination a {
+  background: #fff;
+  border: 1px solid #dae0f1;
+  border-radius: 8px;
+  padding: 0.4rem 0.7rem;
+  font-weight: 700;
+}
+
+.pagination a.disabled {
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+.pagination span {
+  color: #5f6782;
+  font-weight: 600;
+}
+
 .footerContent {
   min-height: 72px;
   display: flex;
@@ -249,6 +321,15 @@ a {
 
   .topNav {
     display: none;
+  }
+
+  .headerActions {
+    flex: 1;
+    justify-content: flex-end;
+  }
+
+  .searchForm input {
+    width: 150px;
   }
 
   .footerContent {

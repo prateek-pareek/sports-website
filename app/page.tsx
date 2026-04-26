@@ -3,7 +3,7 @@ import { Header } from "@/components/Header";
 import { Pagination } from "@/components/Pagination";
 import { HeroStory } from "@/components/HeroStory";
 import { StorySection } from "@/components/StorySection";
-import { allStories, heroStory, latestStories, trendingStories } from "@/data/mockData";
+import { getStoryFeed } from "@/lib/stories";
 
 type HomePageProps = {
   searchParams: Promise<{ category?: string; q?: string; page?: string }>;
@@ -11,64 +11,40 @@ type HomePageProps = {
 
 export default async function HomePage({ searchParams }: HomePageProps) {
   const { category, q, page } = await searchParams;
-  const selectedCategory = category?.trim();
-  const searchQuery = q?.trim() ?? "";
-  const normalizedQuery = searchQuery.toLowerCase();
-  const shouldFilter = Boolean(selectedCategory && selectedCategory !== "All");
-  const matchesQuery = (text: string) =>
-    normalizedQuery ? text.toLowerCase().includes(normalizedQuery) : true;
-
-  const filteredTrending = shouldFilter
-    ? trendingStories.filter((story) => story.category === selectedCategory && matchesQuery(story.title))
-    : trendingStories.filter((story) => matchesQuery(story.title));
-  const filteredLatest = shouldFilter
-    ? latestStories.filter((story) => story.category === selectedCategory && matchesQuery(story.title))
-    : latestStories.filter((story) => matchesQuery(story.title));
-
-  const baseFeed = allStories.filter((story) => {
-    const categoryMatch = shouldFilter ? story.category === selectedCategory : true;
-    const queryMatch =
-      !normalizedQuery ||
-      matchesQuery(story.title) ||
-      matchesQuery(story.excerpt) ||
-      matchesQuery(story.author);
-    return categoryMatch && queryMatch;
+  const feed = await getStoryFeed({
+    category,
+    q,
+    page,
+    itemsPerPage: 4
   });
-
-  const itemsPerPage = 4;
-  const pageNumber = Number(page ?? "1");
-  const safePage = Number.isFinite(pageNumber) && pageNumber > 0 ? Math.floor(pageNumber) : 1;
-  const totalPages = Math.max(1, Math.ceil(baseFeed.length / itemsPerPage));
-  const currentPage = Math.min(safePage, totalPages);
-  const startIndex = (currentPage - 1) * itemsPerPage;
-  const paginatedStories = baseFeed.slice(startIndex, startIndex + itemsPerPage);
+  const shouldFilter = feed.selectedCategory !== "All";
 
   return (
     <main>
-      <Header selectedCategory={selectedCategory ?? "All"} searchQuery={searchQuery} />
+      <Header selectedCategory={feed.selectedCategory} searchQuery={feed.searchQuery} />
       <div className="container mainContent">
-        <HeroStory story={heroStory} />
+        {feed.heroStory ? <HeroStory story={feed.heroStory} /> : null}
         <div className="resultsBar">
           <p>
-            {baseFeed.length} result{baseFeed.length === 1 ? "" : "s"}
-            {searchQuery ? ` for "${searchQuery}"` : ""}
-            {shouldFilter ? ` in ${selectedCategory}` : ""}
+            {feed.totalResults} result{feed.totalResults === 1 ? "" : "s"}
+            {feed.searchQuery ? ` for "${feed.searchQuery}"` : ""}
+            {shouldFilter ? ` in ${feed.selectedCategory}` : ""}
           </p>
         </div>
         <StorySection
-          title={shouldFilter ? `Trending: ${selectedCategory}` : "Trending Now"}
-          stories={filteredTrending}
+          title={shouldFilter ? `Trending: ${feed.selectedCategory}` : "Trending Now"}
+          stories={feed.trendingStories}
         />
         <StorySection
-          title={shouldFilter ? `Latest: ${selectedCategory}` : "Latest News"}
-          stories={filteredLatest}
+          title={shouldFilter ? `Latest: ${feed.selectedCategory}` : "Latest News"}
+          stories={feed.latestStories}
         />
-        <StorySection title="All Stories" stories={paginatedStories} />
+        <StorySection title="All Stories" stories={feed.paginatedStories} />
         <Pagination
-          currentPage={currentPage}
-          totalPages={totalPages}
-          selectedCategory={selectedCategory}
-          searchQuery={searchQuery}
+          currentPage={feed.currentPage}
+          totalPages={feed.totalPages}
+          selectedCategory={feed.selectedCategory}
+          searchQuery={feed.searchQuery}
         />
       </div>
       <Footer />
